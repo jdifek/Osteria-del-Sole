@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Osteria del Sole — cucina toscana autentica nel cuore di Firenze dal 1987. Prenota il tuo tavolo.">
+<title>Osteria del Sole | Ristorante Toscano Firenze</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET ===== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --or:#e84814;--ord:#d03d0f;
+  --bk:#111;--wh:#fff;
+  --gl:#f1f1f1;--gm:#e4e4e4;
+  --gt:rgba(16,16,16,0.68);
+  --rc:16px;--pill:100px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:#fff;color:#111;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;line-height:1.2}
+img{display:block;max-width:100%}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+a{text-decoration:none;cursor:pointer}
+
+/* ===== TOAST ===== */
+#toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:#111;color:#fff;
+  padding:12px 22px;border-radius:50px;
+  font-size:14px;z-index:9999;opacity:0;
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex-shrink:0}
+
+/* ===== NAV ===== */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:0.5px solid rgba(0,0,0,0.09);
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  gap:12px;
+}
+.logo-link{display:flex;align-items:center;flex-shrink:0}
+.logo-text{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#111;white-space:nowrap}
+.logo-text em{color:var(--or);font-style:italic}
+.nav-links{display:none;gap:20px;align-items:center}
+.nav-links a{font-size:14px;color:#111;opacity:.65;transition:opacity .2s;white-space:nowrap}
+.nav-links a:hover{opacity:1}
+.nav-right{display:flex;align-items:center;gap:10px}
+.hamburger{display:flex;flex-direction:column;gap:5px;padding:6px;background:none;border:none;cursor:pointer}
+.hamburger span{display:block;width:22px;height:2px;background:#111;border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-cta{
+  display:flex;align-items:center;gap:8px;
+  background:var(--or);color:#fff;border:none;
+  border-radius:var(--pill);padding:7px 7px 7px 14px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  transition:background .2s;
+}
+.nav-cta:hover{background:var(--ord)}
+.nav-cta .ic{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cta-label{display:none}
+.mobile-menu{
+  display:none;position:fixed;
+  top:60px;left:0;right:0;
+  background:#fff;
+  border-bottom:0.5px solid rgba(0,0,0,.1);
+  z-index:199;padding:8px 0 12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+}
+.mobile-menu.open{display:block}
+.mobile-menu a{
+  display:block;padding:13px 20px;
+  font-size:15px;color:#111;
+  transition:background .15s;
+}
+.mobile-menu a:hover{background:var(--gl)}
+
+/* ===== PAGES ===== */
+.page{display:none}.page.active{display:block}
+
+/* ===== SECTION WRAPPER ===== */
+.sect{padding:48px 16px}
+.sect-dark{padding:48px 16px;background:#111}
+.sect-gray{padding:48px 16px;background:var(--gl)}
+
+/* ===== SECTION LABEL ===== */
+.sl{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sl .dot{width:22px;height:22px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sl .dot svg{width:9px;height:9px}
+.sl .lt{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#111}
+.sl.light .lt{color:rgba(255,255,255,.65)}
+.sl.light .dot{background:rgba(255,255,255,.15)}
+
+/* ===== BTN ===== */
+.btn-p{
+  display:inline-flex;align-items:center;justify-content:space-between;
+  background:var(--or);color:#fff;border:none;
+  border-radius:var(--pill);padding:6px 6px 6px 16px;
+  font-size:14px;font-weight:500;gap:8px;
+  transition:background .2s;cursor:pointer;
+}
+.btn-p:hover{background:var(--ord)}
+.btn-p .ic{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-s{
+  display:inline-flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.14);color:#fff;
+  border:0.5px solid rgba(255,255,255,.4);
+  border-radius:var(--pill);padding:6px 6px 6px 16px;
+  font-size:14px;font-weight:500;gap:8px;
+  transition:all .2s;cursor:pointer;
+}
+.btn-s .ic{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ===== HERO ===== */
+.hero{position:relative;height:520px;overflow:hidden;background:#111}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.65;transition:background-image .4s}
+.hero-content{position:relative;z-index:2;padding:24px 16px 80px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:0.5px solid rgba(255,255,255,.3);border-radius:var(--pill);padding:5px 12px;margin-bottom:14px;color:#fff;font-size:12px;width:fit-content}
+.hero-tag span{width:6px;height:6px;border-radius:50%;background:var(--or);flex-shrink:0}
+.hero h1{font-size:28px;font-weight:700;color:#fff;line-height:1.15;margin-bottom:12px}
+.hero h1 em{color:var(--or);font-style:italic}
+.hero-sub{color:rgba(255,255,255,.8);font-size:14px;font-weight:300;margin-bottom:22px;line-height:1.6;max-width:480px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.hero-controls{position:absolute;bottom:20px;right:16px;z-index:3;display:flex;align-items:center;gap:14px}
+.pb{width:100px;height:3px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+.pf{height:100%;background:#fff;border-radius:4px;transition:width .3s}
+.cb{display:flex;gap:8px}
+.cbn{width:38px;height:38px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.cbn.prev{background:var(--or)}.cbn.prev:hover{background:var(--ord)}
+.cbn.next{background:var(--gm)}.cbn.next:hover{background:#fff}
+
+/* ===== STATS ===== */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:#fff;border-radius:var(--rc);padding:18px 14px;text-align:center;border:0.5px solid rgba(0,0,0,.07)}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--or)}
+.stat-label{font-size:12px;color:var(--gt);margin-top:3px;line-height:1.3}
+
+/* ===== ABOUT ===== */
+.about-img{width:100%;height:240px;object-fit:cover;border-radius:var(--rc)}
+.about-badge{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 16px;margin-top:-32px;position:relative;z-index:1;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.badge-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--or);line-height:1}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.pill-tag{border-radius:var(--pill);border:0.5px solid rgba(0,0,0,.15);padding:7px 13px;font-size:12px;background:#fff}
+
+/* ===== DISHES ===== */
+.dishes-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.dish-card{background:var(--gl);border-radius:var(--rc);overflow:hidden}
+.dish-card img{width:100%;height:180px;object-fit:cover}
+.dish-body{padding:14px}
+.dish-cat{display:inline-block;background:var(--or);color:#fff;border-radius:var(--pill);padding:3px 11px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.dish-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;margin-bottom:5px}
+.dish-desc{font-size:13px;color:var(--gt);line-height:1.5;margin-bottom:10px}
+.dish-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dish-price{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--or)}
+.dish-btn{display:flex;align-items:center;gap:5px;background:#111;color:#fff;border:none;border-radius:var(--pill);padding:7px 12px 7px 7px;font-size:12px;font-weight:500;cursor:pointer}
+.dish-btn .mc{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ===== USP ===== */
+.usp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.usp-card{background:#fff;border-radius:var(--rc);padding:18px 16px}
+.usp-icon{margin-bottom:12px}
+.usp-card h4{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;margin-bottom:6px}
+.usp-card p{font-size:12px;color:var(--gt);line-height:1.55}
+
+/* ===== QUOTE ===== */
+.quote-block{background:var(--or);border-radius:var(--rc);padding:28px 20px;margin:0 16px;position:relative;overflow:hidden}
+.quote-mark{position:absolute;top:-10px;left:10px;font-family:'Playfair Display',serif;font-size:80px;color:rgba(255,255,255,.15);line-height:1;pointer-events:none}
+.quote-text{font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:#fff;line-height:1.55;position:relative;z-index:1}
+.quote-author{font-size:13px;color:rgba(255,255,255,.75);margin-top:12px;position:relative;z-index:1}
+
+/* ===== REVIEWS ===== */
+.reviews-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:24px}
+.review-card{background:#fff;border-radius:var(--rc);padding:18px 16px}
+.stars{color:var(--or);font-size:14px;margin-bottom:10px}
+.rv-txt{font-size:13px;color:#333;line-height:1.65;margin-bottom:14px;font-style:italic}
+.rv-auth{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff;font-size:13px;flex-shrink:0}
+.av-name{font-weight:500;font-size:13px}
+.av-loc{font-size:11px;color:#888}
+
+/* ===== BLOG ===== */
+.blog-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:24px}
+.blog-card{background:var(--gl);border-radius:var(--rc);overflow:hidden}
+.blog-card img{width:100%;height:160px;object-fit:cover}
+.blog-body{padding:14px}
+.blog-cat{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--or);margin-bottom:5px}
+.blog-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;margin-bottom:5px;line-height:1.3}
+.blog-desc{font-size:12px;color:var(--gt);line-height:1.5}
+
+/* ===== LOCATION ===== */
+.map-ph{height:200px;background:var(--gm);border-radius:var(--rc);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#888;margin-bottom:12px}
+.addr-card{background:#fff;border-radius:var(--rc);padding:16px}
+.addr-card p{font-size:14px;color:#444;line-height:1.9}
+.hours-table{width:100%}
+.hr-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,.08);font-size:13px}
+.hr-row:last-child{border-bottom:none}
+.hr-day{color:#555}
+.hr-time{font-weight:500}
+
+/* ===== MENU ===== */
+.mt-wrap{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.mtab{border-radius:var(--pill);border:0.5px solid rgba(255,255,255,.22);padding:8px 16px;font-size:13px;color:rgba(255,255,255,.6);background:transparent;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.mtab.active{background:var(--or);color:#fff;border-color:var(--or)}
+.mi-grid{display:grid;grid-template-columns:1fr;gap:1px;background:rgba(255,255,255,.06);border-radius:14px;overflow:hidden}
+.mi{background:rgba(255,255,255,.04);padding:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;transition:background .2s}
+.mi:hover{background:rgba(255,255,255,.08)}
+.mi h4{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;color:#fff;margin-bottom:3px}
+.mi p{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
+.mi-price{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--or);white-space:nowrap}
+
+/* ===== BOOKING ===== */
+.book-bg{background:#111;padding:48px 16px;position:relative;overflow:hidden}
+.book-bg-txt{position:absolute;top:-10px;right:-10px;font-family:'Playfair Display',serif;font-size:90px;font-weight:700;color:rgba(255,255,255,.03);line-height:1;pointer-events:none}
+.book-form{background:#fff;border-radius:var(--rc);padding:22px 16px}
+.form-row{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:500;color:#555;text-transform:uppercase;letter-spacing:.07em}
+.fg input,.fg select{border:0.5px solid rgba(0,0,0,.15);border-radius:10px;padding:10px 13px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;background:var(--gl);transition:border-color .2s;-webkit-appearance:none}
+.fg input:focus,.fg select:focus{border-color:var(--or);background:#fff}
+.fs{display:flex;align-items:center;justify-content:space-between;background:var(--or);color:#fff;border:none;border-radius:var(--pill);padding:8px 8px 8px 18px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s;width:100%;margin-top:14px}
+.fs:hover{background:var(--ord)}
+.fs .ic{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wa-btn{display:flex;align-items:center;gap:10px;border:0.5px solid rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.07);border-radius:var(--pill);padding:10px 18px;font-size:14px;cursor:pointer;transition:all .2s;margin-top:12px;width:100%;justify-content:center}
+.cancel-note{margin-top:16px;background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px}
+.cancel-note p{color:rgba(255,255,255,.5);font-size:12px;line-height:1.65}
+
+/* ===== EVENTS ===== */
+.ev-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:24px}
+.ev-card{border-radius:var(--rc);overflow:hidden;position:relative;height:220px}
+.ev-card img{width:100%;height:100%;object-fit:cover}
+.ev-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
+.ev-tag{display:inline-block;background:var(--or);color:#fff;border-radius:var(--pill);padding:3px 10px;font-size:10px;font-weight:500;text-transform:uppercase;margin-bottom:7px;letter-spacing:.05em}
+.ev-overlay h4{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
+.ev-overlay p{font-size:12px;color:rgba(255,255,255,.75);line-height:1.4}
+
+/* ===== ABOUT PAGE ===== */
+.team-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:24px}
+.team-card{border-radius:var(--rc);overflow:hidden;background:var(--gl)}
+.team-card img{width:100%;height:200px;object-fit:cover;object-position:top}
+.team-body{padding:14px 16px}
+.team-body h4{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;margin-bottom:4px}
+.team-body p{font-size:12px;color:var(--gt);line-height:1.5}
+.timeline{margin-top:24px}
+.tl-item{display:grid;grid-template-columns:60px 1fr;gap:14px;margin-bottom:20px}
+.tl-year{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--or);line-height:1.2;padding-top:2px}
+.tl-content h4{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;margin-bottom:4px}
+.tl-content p{font-size:13px;color:var(--gt);line-height:1.55}
+.tl-line{width:2px;height:16px;background:var(--or);margin-left:30px;opacity:.3}
+
+/* ===== GALLERY ===== */
+.gal-grid-main{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.gal-grid-main img{width:100%;height:160px;object-fit:cover;border-radius:12px}
+.gal-grid-sub{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.gal-grid-sub img{width:100%;height:80px;object-fit:cover;border-radius:10px}
+
+/* ===== CONTACT ===== */
+.faq-item{border-bottom:0.5px solid rgba(0,0,0,.08);padding:13px 0;cursor:pointer}
+.faq-q{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;color:#111;gap:8px}
+.faq-a{display:none;font-size:13px;color:#666;line-height:1.65;margin-top:8px}
+
+/* ===== FOOTER ===== */
+footer{background:#0a0a0a;padding:40px 16px 24px}
+.footer-logo{margin-bottom:12px;display:block}
+.footer-brand p{font-size:13px;line-height:1.7;color:rgba(255,255,255,.55);max-width:260px;margin-bottom:16px}
+.soc-row{display:flex;gap:8px;margin-bottom:32px}
+.soc{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);border:0.5px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.65);cursor:pointer;transition:all .2s}
+.soc:hover{background:var(--or);border-color:var(--or);color:#fff}
+.soc svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.footer-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;margin-bottom:32px}
+.fc h5{color:#fff;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.09em;margin-bottom:12px}
+.fc a{display:block;color:rgba(255,255,255,.55);font-size:13px;margin-bottom:7px;cursor:pointer;transition:color .2s}
+.fc a:hover{color:#fff}
+.footer-bottom{border-top:0.5px solid rgba(255,255,255,.1);padding-top:16px;font-size:11px;color:rgba(255,255,255,.4)}
+.footer-bottom a{color:rgba(255,255,255,.4);margin-left:12px}
+.footer-bottom a:hover{color:rgba(255,255,255,.75)}
+
+/* ===== CONTACT FORMS ===== */
+.contact-form-card{background:#fff;border-radius:var(--rc);padding:20px 16px}
+.contact-form-card h3{font-size:18px;margin-bottom:16px}
+
+/* ===== TABLET 640px+ ===== */
+@media(min-width:640px){
+  nav{padding:0 24px;height:64px}
+  .logo-text{font-size:20px}
+  .cta-label{display:inline}
+  .hamburger{display:none}
+  .nav-links{display:flex}
+  .mobile-menu{display:none !important}
+  .sect,.sect-dark,.sect-gray{padding:64px 24px}
+  .quote-block{margin:0 24px;padding:36px 36px}
+  .hero{height:580px}
+  .hero-content{padding:32px 24px 90px}
+  .hero h1{font-size:38px}
+  .hero-sub{font-size:15px}
+  .hero-controls{right:24px;bottom:24px}
+  .pb{width:150px}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .about-img{height:320px}
+  .about-badge{margin-top:-40px}
+  .dishes-grid{grid-template-columns:1fr 1fr}
+  .usp-grid{grid-template-columns:repeat(2,1fr)}
+  .reviews-grid{grid-template-columns:1fr 1fr}
+  .blog-grid{grid-template-columns:1fr 1fr}
+  .ev-grid{grid-template-columns:1fr 1fr}
+  .team-grid{grid-template-columns:1fr 1fr}
+  .mi-grid{grid-template-columns:1fr 1fr}
+  .gal-grid-main img{height:220px}
+  .gal-grid-sub img{height:110px}
+  .form-row{grid-template-columns:1fr 1fr}
+  .footer-cols{grid-template-columns:repeat(4,1fr)}
+  .footer-brand{margin-bottom:0}
+  .wa-btn{width:auto;justify-content:flex-start}
+}
+
+/* ===== DESKTOP 1024px+ ===== */
+@media(min-width:1024px){
+  nav{padding:0 40px;height:68px}
+  .sect,.sect-dark,.sect-gray{padding:80px 40px}
+  .quote-block{margin:0 40px;padding:48px 48px}
+  .hero{height:640px}
+  .hero-content{padding:80px 40px 64px}
+  .hero h1{font-size:52px}
+  .hero-sub{font-size:16px}
+  .hero-controls{right:40px;bottom:28px}
+  .pb{width:200px}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .about-img{height:460px}
+  .about-badge{position:absolute;bottom:24px;left:24px;margin-top:0}
+  .about-img-wrap{position:relative}
+  .stat-num{font-size:36px}
+  .dishes-grid{grid-template-columns:repeat(3,1fr)}
+  .dish-card img{height:220px}
+  .usp-grid{grid-template-columns:repeat(4,1fr)}
+  .reviews-grid{grid-template-columns:repeat(3,1fr)}
+  .blog-grid{grid-template-columns:repeat(3,1fr)}
+  .ev-grid{grid-template-columns:1fr 1fr}
+  .ev-card{height:280px}
+  .team-grid{grid-template-columns:repeat(3,1fr)}
+  .team-card img{height:240px}
+  .location-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+  .gal-grid-main img{height:300px}
+  .gal-grid-sub{grid-template-columns:repeat(4,1fr)}
+  .gal-grid-sub img{height:140px}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  .footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+  .footer-cols{display:contents}
+  .footer-brand{margin-bottom:0}
+  .soc-row{margin-bottom:0}
+  .quote-mark{font-size:120px}
+  .quote-text{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"><span class="t-dot"></span><span id="toast-msg">Inviato!</span></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo-link" onclick="goPage('home')">
+    <span class="logo-text">Osteria <em>del Sole</em></span>
+  </a>
+  <div class="nav-links">
+    <a onclick="goPage('home')">Home</a>
+    <a onclick="goPage('menu')">Menu</a>
+    <a onclick="goPage('about')">Chi Siamo</a>
+    <a onclick="goPage('gallery')">Galleria</a>
+    <a onclick="goPage('events')">Eventi</a>
+    <a onclick="goPage('contact')">Contatti</a>
+  </div>
+  <div class="nav-right">
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="nav-cta" onclick="goPage('booking')">
+      <span class="cta-label">Prenota ora</span>
+      <span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="goPage('home');toggleMenu()">Home</a>
+  <a onclick="goPage('menu');toggleMenu()">Menu</a>
+  <a onclick="goPage('about');toggleMenu()">Chi Siamo</a>
+  <a onclick="goPage('gallery');toggleMenu()">Galleria</a>
+  <a onclick="goPage('events');toggleMenu()">Eventi</a>
+  <a onclick="goPage('contact');toggleMenu()">Contatti</a>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="sec-home" class="page active">
+
+  <section class="hero">
+    <div class="hero-bg" id="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&auto=format&fit=crop')"></div>
+    <div class="hero-content">
+      <div class="hero-tag"><span></span>Cucina Toscana · Firenze dal 1987</div>
+      <h1>Ristorante Toscano<br>nel cuore di <em>Firenze</em></h1>
+      <p class="hero-sub">Tradizione, passione e ingredienti del territorio — un'esperienza autentica ad ogni boccone.</p>
+      <div class="hero-btns">
+        <button class="btn-p" onclick="goPage('booking')">Prenota ora<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <button class="btn-s" onclick="goPage('menu')">Vedi il menu<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      </div>
+    </div>
+    <div class="hero-controls">
+      <div class="pb"><div class="pf" id="hp" style="width:33%"></div></div>
+      <div class="cb">
+        <button class="cbn prev" onclick="hSlide(-1)"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M2.5 7.5H13.75C15.821 7.5 17.5 9.179 17.5 11.25C17.5 13.321 15.821 15 13.75 15H10M2.5 7.5L5.833 4.167M2.5 7.5L5.833 10.833" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="cbn next" onclick="hSlide(1)"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect-gray">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">37</div><div class="stat-label">anni di tradizione</div></div>
+      <div class="stat-card"><div class="stat-num">400+</div><div class="stat-label">etichette in cantina</div></div>
+      <div class="stat-card"><div class="stat-num">4.9★</div><div class="stat-label">media su Google</div></div>
+      <div class="stat-card"><div class="stat-num">0 km</div><div class="stat-label">ingredienti locali</div></div>
+    </div>
+  </section>
+
+  <section class="sect-gray" style="padding-top:0">
+    <div class="about-grid">
+      <div class="about-img-wrap">
+        <img class="about-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop" alt="Interno Osteria del Sole">
+        <div class="about-badge">
+          <div class="badge-num">1987</div>
+          <div style="font-size:12px;color:#555;line-height:1.4">Anno di<br>fondazione</div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Chi Siamo</span></div>
+        <h2 style="font-size:26px;margin-bottom:14px">Una storia di famiglia<br>nata tra i <em style="color:var(--or);font-style:italic">vigneti</em></h2>
+        <p style="font-size:14px;color:var(--gt);line-height:1.7;margin-bottom:12px">Nel 1987, Nonna Carmela aprì questa piccola osteria con un sogno semplice: condividere la cucina della sua famiglia con il mondo.</p>
+        <p style="font-size:14px;color:var(--gt);line-height:1.7;margin-bottom:18px">La pasta è tirata a mano ogni mattina, il pane cotto nel forno a legna, i vini selezionati direttamente dal Chianti.</p>
+        <div class="pill-row">
+          <span class="pill-tag">Ingredienti locali</span>
+          <span class="pill-tag">Pasta a mano</span>
+          <span class="pill-tag">Vini del Chianti</span>
+        </div>
+        <button class="btn-p" onclick="goPage('about')">La nostra storia<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:14px">
+      <div><div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">I Nostri Piatti</span></div><h2 style="font-size:26px;margin-top:6px">I piatti che <em style="color:var(--or);font-style:italic">amiamo</em></h2></div>
+      <button class="btn-p" onclick="goPage('menu')" style="min-width:160px">Menu completo<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    </div>
+    <div class="dishes-grid">
+      <div class="dish-card"><img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=600&auto=format&fit=crop" alt="Bistecca alla Fiorentina"><div class="dish-body"><span class="dish-cat">Secondi</span><div class="dish-name">Bistecca alla Fiorentina</div><div class="dish-desc">T-bone di Chianina, grigliato al forno a legna. Minimo 600g.</div><div class="dish-foot"><span class="dish-price">€ 38</span><button class="dish-btn"><span class="mc"><svg width="10" height="10" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ordina</button></div></div></div>
+      <div class="dish-card"><img src="https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?w=600&auto=format&fit=crop" alt="Pappardelle al Cinghiale"><div class="dish-body"><span class="dish-cat">Primi</span><div class="dish-name">Pappardelle al Cinghiale</div><div class="dish-desc">Pasta fresca con ragù di cinghiale cotto 6 ore nel Chianti.</div><div class="dish-foot"><span class="dish-price">€ 18</span><button class="dish-btn"><span class="mc"><svg width="10" height="10" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ordina</button></div></div></div>
+      <div class="dish-card"><img src="https://images.unsplash.com/photo-1560717845-968823efbee1?w=600&auto=format&fit=crop" alt="Ribollita Toscana"><div class="dish-body"><span class="dish-cat">Zuppe</span><div class="dish-name">Ribollita Toscana</div><div class="dish-desc">Fagioli cannellini, cavolo nero, pane raffermo e olio nuovo.</div><div class="dish-foot"><span class="dish-price">€ 12</span><button class="dish-btn"><span class="mc"><svg width="10" height="10" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ordina</button></div></div></div>
+    </div>
+  </section>
+
+  <section class="sect-gray">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Perché Noi</span></div>
+    <h2 style="font-size:26px;margin-top:6px">Quattro ragioni per <em style="color:var(--or);font-style:italic">sceglierci</em></h2>
+    <div class="usp-grid">
+      <div class="usp-card"><div class="usp-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e84814" stroke-width="1.5"><path d="M12 2C8 6 4 10 4 14a8 8 0 0016 0c0-4-4-8-8-12z"/></svg></div><h4>Km 0 Toscana</h4><p>Ingredienti dai produttori locali entro 80 km.</p></div>
+      <div class="usp-card"><div class="usp-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e84814" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/></svg></div><h4>Chef terza gen.</h4><p>Marco Bianchi, ricette della nonna dal 1987.</p></div>
+      <div class="usp-card"><div class="usp-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e84814" stroke-width="1.5"><path d="M8 3v2M16 3v2M3 9h18M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg></div><h4>400 etichette</h4><p>Brunello, Chianti Classico e produzioni rare.</p></div>
+      <div class="usp-card"><div class="usp-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e84814" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></div><h4>Palazzo del '500</h4><p>Soffitti a volta, candele, calore autentico.</p></div>
+    </div>
+  </section>
+
+  <div class="quote-block" style="margin-top:0;margin-bottom:0">
+    <div class="quote-mark">"</div>
+    <div class="quote-text">"La cucina toscana non ha bisogno di invenzioni. Ha bisogno di rispetto — per gli ingredienti, per il tempo, per chi mangia."</div>
+    <div class="quote-author">— Marco Bianchi, Chef &amp; Proprietario</div>
+  </div>
+
+  <section class="sect-gray">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:0">
+      <div><div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Recensioni</span></div><h2 style="font-size:26px;margin-top:6px">Cosa dicono i nostri <em style="color:var(--or);font-style:italic">ospiti</em></h2></div>
+      <div style="background:var(--or);border-radius:var(--pill);padding:8px 16px;color:#fff;font-size:13px;font-weight:500;white-space:nowrap;align-self:flex-start">4.9 · 847 recensioni</div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card"><div class="stars">★★★★★</div><p class="rv-txt">"La bistecca alla fiorentina era semplicemente perfetta. Ho mangiato in molti ristoranti a Firenze, ma qui ho trovato l'autenticità vera."</p><div class="rv-auth"><div class="av">JW</div><div><div class="av-name">James Wilson</div><div class="av-loc">Londra, UK · TripAdvisor</div></div></div></div>
+      <div class="review-card"><div class="stars">★★★★★</div><p class="rv-txt">"Le pappardelle al cinghiale — incredibili! L'ambiente è meraviglioso, la cantina eccezionale. Un posto del cuore."</p><div class="rv-auth"><div class="av">MR</div><div><div class="av-name">Marie Rousseau</div><div class="av-loc">Parigi, France · Google</div></div></div></div>
+      <div class="review-card"><div class="stars">★★★★★</div><p class="rv-txt">"Sono fiorentino e qui vengo ogni mese. Il ribollita è il migliore della città — e il Chianti in carafe è onesto."</p><div class="rv-auth"><div class="av">LC</div><div><div class="av-name">Luca Conti</div><div class="av-loc">Firenze · Locale affezionato</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Blog &amp; Storie</span></div>
+    <h2 style="font-size:26px;margin-top:6px">Dal nostro <em style="color:var(--or);font-style:italic">mondo</em></h2>
+    <div class="blog-grid">
+      <div class="blog-card"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&auto=format&fit=crop" alt="Chianti"><div class="blog-body"><div class="blog-cat">Tradizione</div><div class="blog-title">Perché il Chianti Classico è il vino dell'anima toscana</div><div class="blog-desc">Dalla vigna al bicchiere: come selezioniamo i vini per la nostra cantina.</div></div></div>
+      <div class="blog-card"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&auto=format&fit=crop" alt="Bistecca"><div class="blog-body"><div class="blog-cat">Cucina</div><div class="blog-title">I segreti della vera bistecca fiorentina</div><div class="blog-desc">Temperatura, razza Chianina, frollatura: tutto quello che non vi dicono.</div></div></div>
+      <div class="blog-card"><img src="https://images.unsplash.com/photo-1516100882582-96c3a05fe590?w=500&auto=format&fit=crop" alt="Autunno"><div class="blog-body"><div class="blog-cat">Stagioni</div><div class="blog-title">Il menu d'autunno: tartufo, castagne e porcini</div><div class="blog-desc">L'autunno è la stagione più ricca per la cucina toscana.</div></div></div>
+    </div>
+  </section>
+
+  <section class="sect-gray">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Dove Siamo</span></div>
+    <h2 style="font-size:26px;margin-top:6px;margin-bottom:24px">Trovaci nel <em style="color:var(--or);font-style:italic">centro storico</em></h2>
+    <div class="location-grid">
+      <div>
+        <div class="map-ph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><path d="M12 2C8.686 2 6 4.686 6 8c0 5.25 6 13 6 13s6-7.75 6-13c0-3.314-2.686-6-6-6z"/><circle cx="12" cy="8" r="2"/></svg><span style="font-size:13px;color:#888">Google Maps</span></div>
+        <div class="addr-card"><p>📍 Via dei Calzaiuoli 12, 50122 Firenze</p><p>📞 +39 055 234 5678</p><p>✉️ info@osteriadsole.it</p></div>
+      </div>
+      <div style="margin-top:20px">
+        <div style="background:#fff;border-radius:var(--rc);padding:16px">
+          <div class="hours-table">
+            <div class="hr-row"><span class="hr-day">Lunedì</span><span class="hr-time" style="color:var(--or)">Chiuso</span></div>
+            <div class="hr-row"><span class="hr-day">Mar — Ven</span><span class="hr-time">12–15 · 19–23</span></div>
+            <div class="hr-row"><span class="hr-day">Sabato</span><span class="hr-time">12:00–23:30</span></div>
+            <div class="hr-row"><span class="hr-day">Domenica</span><span class="hr-time">12:00–22:00</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn-p" onclick="goPage('booking')" style="width:100%">Prenota il tavolo<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== MENU ===== -->
+<div id="sec-menu" class="page">
+  <section class="sect-dark">
+    <div class="sl light"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="white" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Menu Stagionale</span></div>
+    <h2 style="font-size:30px;color:#fff;margin-top:8px">Il nostro <em style="color:var(--or);font-style:italic">Menu</em></h2>
+    <p style="color:rgba(255,255,255,.6);margin-top:10px;font-size:14px;line-height:1.6">Il menu cambia con le stagioni. Pasta fresca fatta ogni mattina.</p>
+    <div class="mt-wrap">
+      <button class="mtab active" onclick="sTab(this,'antipasti')">Antipasti</button>
+      <button class="mtab" onclick="sTab(this,'primi')">Primi</button>
+      <button class="mtab" onclick="sTab(this,'secondi')">Secondi</button>
+      <button class="mtab" onclick="sTab(this,'dolci')">Dolci</button>
+      <button class="mtab" onclick="sTab(this,'vini')">Vini</button>
+    </div>
+    <div id="menu-c"></div>
+    <div style="margin-top:32px;text-align:center"><button class="btn-p" onclick="goPage('booking')" style="min-width:200px">Prenota il tuo tavolo<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+  </section>
+  <div class="quote-block" style="margin:0 16px 48px"><div class="quote-mark">"</div><div class="quote-text">"Il segreto di ogni piatto toscano è uno solo: il tempo."</div><div class="quote-author">— Carmela Bianchi, fondatrice 1987</div></div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<div id="sec-about" class="page">
+  <section class="sect">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">La nostra storia</span></div>
+    <h2 style="font-size:28px;margin:10px 0 20px">Chi siamo — <em style="color:var(--or);font-style:italic">tre generazioni</em></h2>
+    <div class="about-grid">
+      <div class="about-img-wrap">
+        <img class="about-img" src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=600&auto=format&fit=crop" alt="Chef Marco Bianchi">
+      </div>
+      <div style="margin-top:16px">
+        <p style="font-size:14px;line-height:1.8;color:#444;margin-bottom:14px">Nel 1987, Carmela Bianchi aprì una piccola bottega in Via dei Calzaiuoli con sette tavoli e un forno a legna, portando le ricette di famiglia dal Mugello.</p>
+        <p style="font-size:14px;line-height:1.8;color:#444;margin-bottom:14px">Nel 1998 suo figlio Antonio prese le redini. Oggi Marco Bianchi guida la brigata con rispetto per la tradizione e occhio attento alla qualità.</p>
+        <div style="background:var(--gl);border-radius:14px;padding:18px;border-left:4px solid var(--or)">
+          <p style="font-style:italic;font-size:14px;color:#333;line-height:1.7">"Cuciniamo come cucinava la nonna: con rispetto, con pazienza e soprattutto con amore."</p>
+          <p style="margin-top:8px;font-size:12px;font-weight:500;color:var(--or)">— Marco Bianchi, Chef</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect-gray">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Timeline</span></div>
+    <h2 style="font-size:26px;margin-top:6px">Trent'anni di <em style="color:var(--or);font-style:italic">storia</em></h2>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-year">1987</div><div class="tl-content"><h4>Carmela apre l'Osteria</h4><p>Sette tavoli, un forno a legna. Nasce l'Osteria del Sole.</p></div></div>
+      <div class="tl-line"></div>
+      <div class="tl-item"><div class="tl-year">1998</div><div class="tl-content"><h4>Antonio entra in cucina</h4><p>I produttori del Chianti. La cantina raggiunge 200 etichette.</p></div></div>
+      <div class="tl-line"></div>
+      <div class="tl-item"><div class="tl-year">2010</div><div class="tl-content"><h4>Premio Osteria d'Italia</h4><p>Slow Food assegna la chiocciola. Eccellenza toscana.</p></div></div>
+      <div class="tl-line"></div>
+      <div class="tl-item"><div class="tl-year">2019</div><div class="tl-content"><h4>Marco guida la brigata</h4><p>Terza generazione. Formazione a Parigi, anima contadina.</p></div></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Il Team</span></div>
+    <h2 style="font-size:26px;margin-top:6px">Le persone dietro il <em style="color:var(--or);font-style:italic">piatto</em></h2>
+    <div class="team-grid">
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&auto=format&fit=crop" alt="Marco"><div class="team-body"><h4>Marco Bianchi</h4><p>Chef &amp; Proprietario · Terza generazione, formatosi a Parigi.</p></div></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=400&auto=format&fit=crop" alt="Giulia"><div class="team-body"><h4>Giulia Ferretti</h4><p>Sommelier · 400+ etichette tra Brunello e Chianti Classico.</p></div></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&auto=format&fit=crop" alt="Roberto"><div class="team-body"><h4>Roberto Mancini</h4><p>Responsabile di Sala · Vent'anni di ospitalità fiorentina.</p></div></div>
+    </div>
+  </section>
+  <div class="quote-block" style="margin-bottom:48px"><div class="quote-mark">"</div><div class="quote-text">"Ogni ospite che entra è un amico che non avevamo ancora incontrato."</div><div class="quote-author">— Roberto Mancini, Responsabile di Sala</div></div>
+</div>
+
+<!-- ===== GALLERY ===== -->
+<div id="sec-gallery" class="page">
+  <section class="sect">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Galleria</span></div>
+    <h2 style="font-size:26px;margin-top:6px;margin-bottom:20px">Un viaggio <em style="color:var(--or);font-style:italic">visivo</em></h2>
+    <div class="gal-grid-main">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&auto=format&fit=crop" alt="Sala">
+      <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=700&auto=format&fit=crop" alt="Chef">
+      <img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=700&auto=format&fit=crop" alt="Pappardelle">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&auto=format&fit=crop" alt="Interno">
+    </div>
+    <div class="gal-grid-sub">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&auto=format&fit=crop" alt="Piatto">
+      <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&auto=format&fit=crop" alt="Antipasti">
+      <img src="https://images.unsplash.com/photo-1516100882582-96c3a05fe590?w=400&auto=format&fit=crop" alt="Cantina">
+      <img src="https://images.unsplash.com/photo-1559181567-c3190bead3e2?w=400&auto=format&fit=crop" alt="Dolci">
+    </div>
+  </section>
+</div>
+
+<!-- ===== EVENTS ===== -->
+<div id="sec-events" class="page">
+  <section class="sect">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Eventi &amp; Privati</span></div>
+    <h2 style="font-size:28px;margin-top:8px;margin-bottom:12px">Rendi speciale ogni <em style="color:var(--or);font-style:italic">occasione</em></h2>
+    <p style="font-size:14px;color:var(--gt);line-height:1.7;margin-bottom:0">Dalla cena romantica per due al matrimonio per cento — spazi riservati, menu personalizzati, team dedicato.</p>
+    <div class="ev-grid">
+      <div class="ev-card"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&auto=format&fit=crop" alt="Romantico"><div class="ev-overlay"><span class="ev-tag">Romantico</span><h4>Cena a lume di candela</h4><p>Tavolo privato, menu degustazione, Brunello incluso.</p></div></div>
+      <div class="ev-card"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&auto=format&fit=crop" alt="Compleanno"><div class="ev-overlay"><span class="ev-tag">Compleanno</span><h4>Feste di compleanno</h4><p>Menu a scelta, torta artigianale, allestimento floreale.</p></div></div>
+      <div class="ev-card"><img src="https://images.unsplash.com/photo-1516100882582-96c3a05fe590?w=700&auto=format&fit=crop" alt="Matrimoni"><div class="ev-overlay"><span class="ev-tag">Matrimoni</span><h4>Ricevimenti e cerimonie</h4><p>Sala privata fino a 80 persone, sommelier dedicato.</p></div></div>
+      <div class="ev-card"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=700&auto=format&fit=crop" alt="Business"><div class="ev-overlay"><span class="ev-tag">Business</span><h4>Cene aziendali</h4><p>Riservatezza, A/V, menu business lunch o gala.</p></div></div>
+    </div>
+  </section>
+  <section class="sect-gray">
+    <h3 style="font-size:20px;margin-bottom:18px">Richiedete un preventivo</h3>
+    <div class="form-row">
+      <div class="fg"><label>Nome</label><input type="text" placeholder="Marco Rossi"></div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="m@esempio.it"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Tipo evento</label><select><option>Cena romantica</option><option>Compleanno</option><option>Matrimonio</option><option>Business</option></select></div>
+      <div class="fg"><label>Numero ospiti</label><select><option>2</option><option>5–15</option><option>15–30</option><option>30–80</option></select></div>
+    </div>
+    <button class="fs" onclick="showToast('Richiesta inviata! Vi risponderemo entro 24 ore ')">Invia richiesta<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+  </section>
+  <div class="quote-block" style="margin-bottom:48px"><div class="quote-mark">"</div><div class="quote-text">"Il loro team ha curato ogni dettaglio del nostro anniversario. Un'esperienza che non dimenticheremo mai."</div><div class="quote-author">— Anna &amp; Stefano, Milano · 2023</div></div>
+</div>
+
+<!-- ===== BOOKING ===== -->
+<div id="sec-booking" class="page">
+  <section class="book-bg">
+    <div class="book-bg-txt">Prenota</div>
+    <div style="position:relative;z-index:2;max-width:760px;margin:0 auto">
+      <div class="sl light"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="white" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Prenotazioni</span></div>
+      <h2 style="font-size:30px;color:#fff;margin:10px 0 8px">Prenota il tuo <em style="color:var(--or);font-style:italic">tavolo</em></h2>
+      <p style="color:rgba(255,255,255,.6);font-size:14px;line-height:1.6;margin-bottom:24px">Consigliamo di prenotare almeno 48 ore in anticipo, specialmente nel weekend.</p>
+      <div class="book-form">
+        <div class="form-row">
+          <div class="fg"><label>Nome e Cognome</label><input type="text" placeholder="Marco Rossi"></div>
+          <div class="fg"><label>Telefono</label><input type="tel" placeholder="+39 333 123 4567"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Data</label><input type="date"></div>
+          <div class="fg"><label>Ora</label><select><option>12:00</option><option>12:30</option><option>13:00</option><option>19:00</option><option selected>19:30</option><option>20:00</option><option>20:30</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Ospiti</label><select><option>1</option><option>2</option><option selected>3–4</option><option>5–6</option><option>7+</option></select></div>
+          <div class="fg"><label>Occasione</label><select><option selected>Nessuna</option><option>Compleanno</option><option>Anniversario</option><option>Romantica</option></select></div>
+        </div>
+        <div class="fg"><label>Note</label><input type="text" placeholder="Allergie, richieste speciali..."></div>
+        <button class="fs" onclick="showToast('Prenotazione confermata! Ti scriviamo via SMS entro 30 min ')">Conferma prenotazione<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      </div>
+      <button class="wa-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366" stroke="none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.559 4.117 1.533 5.842L.062 23.5l5.799-1.521A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.013-1.373l-.36-.213-3.443.903.92-3.352-.234-.374A9.818 9.818 0 012.182 12C2.182 6.577 6.577 2.182 12 2.182S21.818 6.577 21.818 12 17.423 21.818 12 21.818z"/></svg>Scrivi su WhatsApp</button>
+      <div class="cancel-note"><p><strong style="color:rgba(255,255,255,.75)">Politica di cancellazione:</strong> Gratuita fino a 24 ore prima. Per 8+ ospiti richiesto acconto €10 a persona.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== CONTACT ===== -->
+<div id="sec-contact" class="page">
+  <section class="sect-gray">
+    <div class="sl"><div class="dot"><svg viewBox="0 0 9 9" fill="none"><path d="M4.167.695V7.639M6.622 1.712L1.712 6.622M7.639 4.167H.695M6.622 6.622L1.712 1.712" stroke="#0C0C0C" stroke-width="0.833" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="lt">Contatti</span></div>
+    <h2 style="font-size:28px;margin-top:8px;margin-bottom:28px">Come <em style="color:var(--or);font-style:italic">trovarci</em></h2>
+    <div class="contact-grid">
+      <div>
+        <div class="map-ph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><path d="M12 2C8.686 2 6 4.686 6 8c0 5.25 6 13 6 13s6-7.75 6-13c0-3.314-2.686-6-6-6z"/><circle cx="12" cy="8" r="2"/></svg><span style="font-size:13px;color:#888">Google Maps embed</span></div>
+        <div class="addr-card" style="margin-top:12px"><p><strong>Indirizzo:</strong> Via dei Calzaiuoli 12, 50122 Firenze</p><p><strong>Tel:</strong> +39 055 234 5678</p><p><strong>Email:</strong> info@osteriadsole.it</p><p><strong>P.IVA:</strong> 01234567890</p></div>
+        <div style="background:#fff;border-radius:var(--rc);padding:16px;margin-top:12px" id="faq-c"><h3 style="font-size:17px;margin-bottom:12px">FAQ</h3></div>
+      </div>
+      <div>
+        <div class="contact-form-card"><h3>Scrivici</h3>
+          <div class="fg" style="margin-bottom:10px"><label>Nome</label><input type="text" placeholder="Il tuo nome"></div>
+          <div class="fg" style="margin-bottom:10px"><label>Email</label><input type="email" placeholder="tua@email.it"></div>
+          <div class="fg" style="margin-bottom:0"><label>Messaggio</label><input type="text" placeholder="Come possiamo aiutarti?"></div>
+          <button class="fs" onclick="showToast('Messaggio inviato! Risponderemo entro 24 ore ')">Invia messaggio<span class="ic"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M17.5 7.5H6.25C4.179 7.5 2.5 9.179 2.5 11.25C2.5 13.321 4.179 15 6.25 15H10M17.5 7.5L14.167 4.167M17.5 7.5L14.167 10.833" stroke="#e84814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        </div>
+        <div style="background:#fff;border-radius:var(--rc);padding:16px;margin-top:14px">
+          <h4 style="font-size:15px;margin-bottom:12px">Orari</h4>
+          <div class="hours-table">
+            <div class="hr-row"><span class="hr-day">Lunedì</span><span class="hr-time" style="color:var(--or)">Chiuso</span></div>
+            <div class="hr-row"><span class="hr-day">Mar–Ven</span><span class="hr-time">12–15 · 19–23</span></div>
+            <div class="hr-row"><span class="hr-day">Sabato</span><span class="hr-time">12:00–23:30</span></div>
+            <div class="hr-row"><span class="hr-day">Domenica</span><span class="hr-time">12:00–22:00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-logo logo-link" onclick="goPage('home')">
+        <span class="logo-text" style="color:#fff">Osteria <em style="color:var(--or);font-style:italic">del Sole</em></span>
+      </a>
+      <p>Dal 1987, cucina toscana autentica nel cuore di Firenze. Tre generazioni di passione.</p>
+      <div class="soc-row">
+        <a class="soc" href="#" title="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+        <a class="soc" href="#" title="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+        <a class="soc" href="#" title="TripAdvisor"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3"/><circle cx="17.5" cy="14" r="3"/><path d="M2 9h20M7 9L5 6h14l-2 3"/></svg></a>
+        <a class="soc" href="#" title="Google Maps"><svg viewBox="0 0 24 24"><path d="M12 2C8.686 2 6 4.686 6 8c0 5.25 6 13 6 13s6-7.75 6-13c0-3.314-2.686-6-6-6z"/><circle cx="12" cy="8" r="2"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div class="fc">
+        <h5>Pagine</h5>
+        <a onclick="goPage('home')">Home</a>
+        <a onclick="goPage('menu')">Il Menu</a>
+        <a onclick="goPage('about')">Chi Siamo</a>
+        <a onclick="goPage('gallery')">Galleria</a>
+        <a onclick="goPage('events')">Eventi</a>
+      </div>
+      <div class="fc">
+        <h5>Servizi</h5>
+        <a onclick="goPage('events')">Cena romantica</a>
+        <a onclick="goPage('events')">Compleanno</a>
+        <a onclick="goPage('events')">Matrimoni</a>
+        <a onclick="goPage('events')">Business dinner</a>
+        <a onclick="goPage('contact')">Asporto &amp; Info</a>
+      </div>
+      <div class="fc">
+        <h5>Contatti</h5>
+        <a href="tel:+390552345678">+39 055 234 5678</a>
+        <a href="mailto:info@osteriadsole.it">info@osteriadsole.it</a>
+        <a href="#">Via Calzaiuoli 12, FI</a>
+        <a onclick="goPage('booking')" style="color:var(--or)">Prenota ora</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 Osteria del Sole · P.IVA 01234567890 · Firenze</span>
+    <a href="#">Privacy</a>
+    <a href="#">Cookie</a>
+  </div>
+</footer>
+
+<script>
+function showToast(msg){
+  const t=document.getElementById('toast');
+  const m=document.getElementById('toast-msg');
+  if(!t||!m)return;
+  m.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+function toggleMenu(){
+  const m=document.getElementById('mobileMenu');
+  const h=document.getElementById('hamburger');
+  if(!m||!h)return;
+  m.classList.toggle('open');
+  h.classList.toggle('open');
+}
+const hSlides=[
+  {bg:"url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&auto=format&fit=crop')",p:33},
+  {bg:"url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1400&auto=format&fit=crop')",p:66},
+  {bg:"url('https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1400&auto=format&fit=crop')",p:100}
+];
+let hi=0;
+function hSlide(d){
+  hi=(hi+d+hSlides.length)%hSlides.length;
+  const b=document.getElementById('hero-bg');
+  if(b)b.style.backgroundImage=hSlides[hi].bg;
+  const p=document.getElementById('hp');
+  if(p)p.style.width=hSlides[hi].p+'%';
+}
+const mData={
+  antipasti:[{n:'Crostini Toscani',d:'Fegatini di pollo, acciughe, capperi su pane tostato',p:'€ 9'},{n:'Bruschetta al Pomodoro',d:'Pomodori freschi, basilico, aglio, olio extra vergine di Lucca',p:'€ 7'},{n:'Tagliere di Salumi',d:'Finocchiona, lardo di Colonnata, prosciutto crudo, pecorino',p:'€ 16'},{n:'Frittura di Calamari',d:'Calamari del Tirreno in tempura, maionese al limone',p:'€ 14'}],
+  primi:[{n:'Pappardelle al Cinghiale',d:'Ragù di cinghiale cotto 6 ore con vino rosso e ginepro',p:'€ 18'},{n:"Pici all'Aglione",d:'Pasta grossa tirata a mano con pomodoro, aglio e peperoncino',p:'€ 14'},{n:'Ribollita Toscana',d:'Fagioli cannellini, cavolo nero, pane raffermo e olio nuovo',p:'€ 12'},{n:'Tagliatelle al Tartufo',d:'Pasta fresca con tartufo nero, burro e parmigiano',p:'€ 22'}],
+  secondi:[{n:'Bistecca alla Fiorentina',d:'T-bone di Chianina, grigliato a legna, rosmarino. Min 600g',p:'€ 38'},{n:'Arista di Maiale',d:'Lonza arrostita con finocchio selvatico e patate al rosmarino',p:'€ 22'},{n:'Baccalà alla Livornese',d:'Merluzzo con pomodori, olive nere e capperi',p:'€ 20'},{n:'Scottiglia Mista',d:'Stufato di selvaggina e maiale con pane tostato',p:'€ 24'}],
+  dolci:[{n:'Cantucci e Vin Santo',d:'Biscotti di Prato con mandorle e passito di Trebbiano',p:'€ 8'},{n:'Panna Cotta al Rosmarino',d:'Con composta di fichi caramellati e olio al limone',p:'€ 7'},{n:"Tiramisù della Nonna",d:'Ricetta originale con mascarpone, Marsala e cacao amaro',p:'€ 8'},{n:'Castagnaccio',d:'Farina di castagne, pinoli, noci, uvetta — toscano autentico',p:'€ 6'}],
+  vini:[{n:'Chianti Classico DOCG',d:'Rocca delle Macie, Castellina — strutturato ed elegante',p:'€ 28/bt'},{n:'Brunello di Montalcino',d:'Argiano 2018 · 100% Sangiovese, 5 anni in legno',p:'€ 75/bt'},{n:'Vernaccia di San Gimignano',d:'Montenidoli — fresco e minerale, ideale con il pesce',p:'€ 22/bt'},{n:'Vino della Casa',d:'Rosso o Bianco del Chianti in caraffa artigianale',p:'€ 12/lt'}]
+};
+function rMenu(cat){
+  const c=document.getElementById('menu-c');
+  if(!c)return;
+  c.innerHTML='<div class="mi-grid">'+mData[cat].map(i=>`<div class="mi"><div><h4>${i.n}</h4><p>${i.d}</p></div><div class="mi-price">${i.p}</div></div>`).join('')+'</div>';
+}
+function sTab(el,cat){
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  rMenu(cat);
+}
+const faqs=[
+  {q:'È necessario prenotare?',a:'Sì, specialmente nel weekend. Almeno 48 ore prima.'},
+  {q:'Avete opzioni vegetariane?',a:'Certo! Ribollita, bruschette e diverse paste sono vegetariane.'},
+  {q:'Accettate gruppi?',a:'Sì, fino a 80 persone per eventi privati. Scriveteci.'},
+  {q:"Dov'è il parcheggio?",a:'Parcheggio Piazza Signoria a 400m. Consigliamo metro T1.'},
+  {q:'Posso portare il cane?',a:'Sì, benvenuti nel dehors esterno.'}
+];
+function rFaq(){
+  const el=document.getElementById('faq-c');
+  if(!el||el.dataset.loaded)return;
+  el.dataset.loaded='1';
+  faqs.forEach((f,i)=>{
+    const d=document.createElement('div');
+    d.className='faq-item';
+    d.innerHTML=`<div class="faq-q">${f.q}<span id="fa${i}" style="color:var(--or);font-size:18px;line-height:1;flex-shrink:0">+</span></div><div class="faq-a" id="fb${i}">${f.a}</div>`;
+    d.onclick=()=>{
+      const a=document.getElementById('fb'+i);
+      const s=document.getElementById('fa'+i);
+      if(!a||!s)return;
+      const o=a.style.display==='block';
+      a.style.display=o?'none':'block';
+      s.textContent=o?'+':'−';
+    };
+    el.appendChild(d);
+  });
+}
+function goPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('sec-'+n);
+  if(el)el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n==='menu')rMenu('antipasti');
+  if(n==='contact')rFaq();
+}
+rMenu('antipasti');
+</script>
+</body>
+</html>
